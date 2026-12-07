@@ -457,7 +457,12 @@ def build_eqe_viewmodel(
         preclimate_chip_class, preclimate_chip_text = ("chip yellow", "Ei käytössä")
         preclimate_on = False
 
-    power_html = _fmt_value(vm.charging_power_kw, vm.charging_power_unit or "kW", digits=1)
+    power = vm.charging_power_kw
+    power_unit = vm.charging_power_unit or "kW"
+    if power is not None and power_unit.strip().lower() == "w":
+        power /= 1000
+        power_unit = "kW"
+    power_html = _fmt_value(power, power_unit, digits=1)
     updated_label = vm.last_changed.strftime("%H:%M") if vm.last_changed else "—"
 
     return EqeCardVM(
